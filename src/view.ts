@@ -31,6 +31,7 @@ import {
 import { loadModules, readModule, isModuleFile, toggleBoolean } from "./vault.ts";
 import type ModuleBoxPlugin from "./main.ts";
 import { ICON_ID } from "./icon.ts";
+import { parseEmphasis } from "./emphasis.ts";
 
 export const VIEW_TYPE = "module-box-view";
 
@@ -798,8 +799,7 @@ export class ModuleBoxView extends ItemView {
       if (line.trim() === "---") cls += " sqc-line-rule";
       if (line.trim() === "") cls += " sqc-line-blank";
       const el = body.createDiv({ cls });
-      // Empty lines still need height so the highlighter can rest on them.
-      el.setText(line === "" ? "\u00A0" : line);
+      this.renderLineText(el, line);
     });
     // Clicking an unselected top card makes it the selected/calling card.
     if (isTop && !isSelected && topIndex !== undefined) {
@@ -826,7 +826,7 @@ export class ModuleBoxView extends ItemView {
       if (line.trim() === "---") cls += " sqc-line-rule";
       if (line.trim() === "") cls += " sqc-line-blank";
       const el = body.createDiv({ cls });
-      el.setText(line === "" ? "\u00A0" : line);
+      this.renderLineText(el, line);
     }
     card.onclick = async () => {
       this.engine.pickNext(index);
@@ -834,6 +834,18 @@ export class ModuleBoxView extends ItemView {
       await this.persist();
       this.render();
     };
+  }
+
+  /** Fill a body line's element, showing Markdown bold and italics. */
+  private renderLineText(el: HTMLElement, line: string): void {
+    // Empty lines still need height so the highlighter can rest on them.
+    if (line === "") el.setText("\u00A0");
+    for (const { text, bold, italic } of parseEmphasis(line)) {
+      let target = el;
+      if (bold) target = target.createEl("strong");
+      if (italic) target = target.createEl("em");
+      target.appendText(text);
+    }
   }
 
   /** Render a card title with a small edit icon that opens the file in a tab. */

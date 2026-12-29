@@ -70,6 +70,8 @@ searched, and the highlight skips the --- line.
 | Flags | Any property that only ever holds `true` or `false`, such as `favorite`. Each one becomes a filter chip, and a chip on each card that toggles it in the note. A missing flag counts as false. |
 
 Each line of the note body is one call. A trailing comma is removed.
+Text in `**double asterisks**` is shown in bold, and `*single asterisks*` in
+italics.
 
 ## Keyboard
 

@@ -303,6 +303,10 @@
   background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
+/* Themes may color bold or italic text; keep it readable on the highlight. */
+.sqc-line.is-highlight :is(strong, em) {
+  color: inherit;
+}
 .sqc-line-rule {
   color: transparent;
   border-top: 2px solid var(--background-modifier-border);
